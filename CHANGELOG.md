@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 (unreleased)
+
+- Its MCP tool lost the `deck_` prefix: `download_music` (was `deck_download_music`). An "always
+  allow" rule saved for an old name needs adding again. Needs Deck 1.24.0.
+
 ## 1.5.0 (2026-11-19)
 
 - The player can sit in Deck's footer (Settings > Plugins > Music > Footer): play/pause and the track's
