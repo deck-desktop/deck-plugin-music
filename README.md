@@ -51,5 +51,5 @@ The library, playlists, download history, player state and taste profile are kep
 
 ## For agents
 
-`deck_download_music` in Deck's MCP server downloads a link, or a whole playlist, as MP3 into the
+`download_music` in Deck's MCP server downloads a link, or a whole playlist, as MP3 into the
 music download folder.
