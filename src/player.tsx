@@ -70,13 +70,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /** Paused here while listening: the host's play state is not followed until played again. */
   const held = useRef(false);
 
+  /** The next track load is the one restored at start, so it loads without playing. */
+  const restored = useRef(false);
   // Restore persisted queue/volume once.
   useEffect(() => {
     configRead("player").then((t) => {
       if (!t.trim()) return;
       try {
         const d = JSON.parse(t);
-        if (Array.isArray(d.queue)) setQueue(d.queue);
+        // The restored track is loaded paused: starting Deck never starts the music.
+        if (Array.isArray(d.queue)) { restored.current = d.queue.length > 0; setQueue(d.queue); }
         if (typeof d.index === "number") setIndex(d.index);
         if (typeof d.volume === "number") { setVol(d.volume); if (audio.current) audio.current.volume = d.volume; }
         if (d.shuffle) setShuffle(true);
@@ -95,7 +98,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const a = audio.current!;
     // Back from listening: this Deck's own track is loaded, not started.
-    const quiet = wasListening.current && !listening;
+    const quiet = (wasListening.current && !listening) || restored.current;
+    restored.current = false;
     wasListening.current = listening;
     // A listener's track with nothing received yet is silent until it arrives.
     if (!current || (listening && !current.streamUrl)) { a.pause(); a.removeAttribute("src"); setPlaying(false); }
@@ -163,7 +167,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!tracks.length) return;
     leave();
     // Playing from a session: start this track rather than load it quietly.
-    wasListening.current = false;
+    wasListening.current = false; restored.current = false;
     const i = Math.max(0, Math.min(startAt, tracks.length - 1));
     // The track already loaded: its path is the same, so the load below does not run again.
     if (!listening && tracks[i].path === current?.path) { const el = audio.current!; el.currentTime = 0; el.play().catch(() => {}); }

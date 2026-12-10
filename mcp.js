@@ -49,7 +49,7 @@ function ytdlpArgs(opts) {
 function register(server, deck) {
   const { z, ok, readJson } = deck;
   server.tool(
-    "deck_download_music",
+    "download_music",
     "Download audio from a URL (YouTube etc.) via yt-dlp into Deck's music download folder, as mp3. Quality and target folder default to Deck's download settings. A `list=` URL downloads the whole playlist. Blocks until done.",
     {
       url: z.string().url(),
