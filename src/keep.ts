@@ -16,10 +16,14 @@ export const isKept = (key: string) => kept.has(key);
  *  load that had not finished before an unmount still runs on the next mount. */
 export function useKept<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => (kept.has(key) ? (kept.get(key) as T) : initial));
-  const set = useCallback((next: SetStateAction<T>) => setValue((prev) => {
+  // The Map is written here rather than in a state updater: React drops an updater queued in the
+  // render that unmounts the component (Discover's "Download selected" clears its ticks as it
+  // switches to Downloads), and the Map would keep the old value.
+  const set = useCallback((next: SetStateAction<T>) => {
+    const prev = kept.has(key) ? (kept.get(key) as T) : initial;
     const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
     kept.set(key, v);
-    return v;
-  }), [key]);
+    setValue(v);
+  }, [key]);
   return [value, set] as const;
 }
