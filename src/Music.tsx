@@ -13,6 +13,7 @@ import {readLibrary, writeLibrary, readDownloads, readMusicSuggestions, readMusi
 import { listAudioFiles, musicDiscover, resolveStreamUrl, musicThumbs } from "./music-rust";
 import { useDownloads, enqueue, cancelOne, cancelEverything, retryOne, retryFailed, onDownloadDone } from "./downloads";
 import { usePlayer, type Track } from "./player";
+import { useKept, isKept, scrolls } from "./keep";
 
 const newId = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
 const fmtDur = (s: number) => s ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "–:––";
@@ -46,7 +47,7 @@ export default function MusicModule() {
   const [naming, setNaming] = useState<NamePromptState | null>(null);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [lib, setLib] = useState<MusicLibrary>({ folders: [], favorites: [], playlists: [] });
-  const [view, setView] = useState<View>({ kind: "downloads" });
+  const [view, setView] = useKept<View>("view", { kind: "downloads" });
   // In a narrow pane the library list is a drawer over the tracks rather than a column that would
   // squeeze them. Measured here rather than with a Deck hook so the plugin keeps working on a Deck
   // that has none.
@@ -66,7 +67,10 @@ export default function MusicModule() {
   const [metaCache, setMetaCache] = useState<Record<string, TrackMeta>>({});
   const [rows, setRows] = useState<TrackMeta[]>([]);
   const [loading, setLoading] = useState(false);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useKept("q", "");
+  // The track list's scroll, per view, put back once its rows are in.
+  const listRef = useRef<HTMLDivElement>(null); const scrollKey = JSON.stringify(view);
+  useEffect(() => { if (!loading && listRef.current) listRef.current.scrollTop = scrolls.get(scrollKey) ?? 0; }, [loading, rows]);
   // Songs handed off from Discover to the Downloads queue (nonce forces re-consume).
   const [handoff, setHandoff] = useState<{ items: { url: string; title: string }[]; target: string; nonce: number }>({ items: [], target: "", nonce: 0 });
   const sendToDownloads = (items: { url: string; title: string }[], target: string) => {
@@ -244,7 +248,7 @@ export default function MusicModule() {
             </div>
 
             {/* Track table */}
-            <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+            <div ref={listRef} onScroll={(e) => { if (!loading) scrolls.set(scrollKey, e.currentTarget.scrollTop); }} className="scroll-thin min-h-0 flex-1 overflow-y-auto">
               {loading ? (
                 <div className="flex items-center gap-2 px-3 py-8 text-[12.5px] text-text-muted"><Loader2 size={14} className="animate-spin" /> Reading tags…</div>
               ) : filtered.length === 0 ? (
@@ -407,7 +411,7 @@ function DownloadPanel({ folders, onDownloaded, handoff, onHandoffConsumed }: {
   handoff?: { items: { url: string; title: string }[]; target: string; nonce: number };
   onHandoffConsumed?: () => void;
 }) {
-  const [urls, setUrls] = useState("");
+  const [urls, setUrls] = useKept("urls", "");
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [quality, setQuality] = useState("0");
   const [target, setTarget] = useState<string>(folders[0]?.path ?? "");
@@ -562,10 +566,10 @@ function DiscoverPanel({ folders, onSend }: {
 }) {
   const [sugg, setSugg] = useState<MusicSuggestions | null>(null);
   const [taste, setTaste] = useState<string>("");      // full taste.md
-  const [manual, setManual] = useState<string>("");    // editable MANUAL tail
-  const [count, setCount] = useState(10);
+  const [manual, setManual] = useKept("manual", "");    // editable MANUAL tail
+  const [count, setCount] = useKept("count", 10);
   const [discovering, setDiscovering] = useState(false);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [checked, setChecked] = useKept<Record<string, boolean>>("checked", {});
   const [target, setTarget] = useState<string>(folders[0]?.path ?? "");
   const [sent, setSent] = useState(false); // brief "sent to Downloads" confirmation
   const [thumbs, setThumbs] = useState<Record<string, string>>({}); // song id → thumbnail URL
@@ -606,7 +610,7 @@ function DiscoverPanel({ folders, onSend }: {
   };
 
   useEffect(() => {
-    readMusicTaste().then((md) => { setTaste(md); setManual(splitTaste(md).manual.trim()); }).catch((e) => console.warn("[music] taste load failed", e));
+    readMusicTaste().then((md) => { setTaste(md); if (!isKept("manual")) setManual(splitTaste(md).manual.trim()); }).catch((e) => console.warn("[music] taste load failed", e));
     configRead("dl-settings").then((t) => { try { const d = JSON.parse(t); if (d.target) setTarget(d.target); } catch { /* */ } }).catch((e) => console.warn("[music] download settings load failed", e));
     load(); loadDownloaded();
     // Suggestions + downloads arrive from other views and the MCP download tool — poll to stay fresh.

@@ -1,0 +1,25 @@
+// What the Music tab was showing, kept while its tab is hidden. Deck mounts only the tab in view,
+// so switching away unmounts this screen and coming back would reset every useState to its start.
+// Memory only: a fresh start (or a plugin reload) opens as before.
+import { useCallback, useState, type SetStateAction } from "react";
+
+const kept = new Map<string, unknown>();
+
+/** Scroll offsets, by a key naming the list. */
+export const scrolls = new Map<string, number>();
+
+/** Whether `key` has been set since Deck started. */
+export const isKept = (key: string) => kept.has(key);
+
+/** useState whose value outlives the component: every set is remembered under `key`, and a
+ *  remount starts from the last one. Only sets are remembered, never the initial value, so a
+ *  load that had not finished before an unmount still runs on the next mount. */
+export function useKept<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => (kept.has(key) ? (kept.get(key) as T) : initial));
+  const set = useCallback((next: SetStateAction<T>) => setValue((prev) => {
+    const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+    kept.set(key, v);
+    return v;
+  }), [key]);
+  return [value, set] as const;
+}
