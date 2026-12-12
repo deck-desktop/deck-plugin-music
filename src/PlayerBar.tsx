@@ -95,7 +95,7 @@ export default function PlayerBar() {
       // Keyed apart from the bar: one element for both kept the card's drag offset when switched to
       // the bar, which then sat wherever the card had been dragged to.
       <motion.div key="floating" drag dragMomentum={false} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        className="no-drag absolute bottom-6 right-6 z-30 w-80 rounded-[10px] border border-subtle p-3 shadow-2xl backdrop-blur-xl"
+        className="no-drag absolute bottom-6 right-6 z-30 w-80 rounded-[8px] border border-subtle p-3 shadow-2xl backdrop-blur-xl"
         style={{ background: "var(--bg-card)" }}>
         <div className="mb-2 flex items-center justify-between">{meta}
           <div className="ml-2 flex shrink-0 items-center">
@@ -150,7 +150,7 @@ function VolumeControl({ volume, setVolume }: { volume: number; setVolume: (v: n
         // No gap to the icon (pt-2 keeps the visual spacing but stays hoverable) so moving
         // the cursor up to the slider doesn't cross a dead zone that dismisses the popup.
         <div className="absolute bottom-full left-1/2 z-40 -translate-x-1/2 pb-1 pt-2">
-          <div className="rounded-[10px] border border-subtle p-2.5 shadow-2xl" style={{ background: "var(--bg-card)" }}>
+          <div className="rounded-[8px] border border-subtle p-2.5 shadow-2xl" style={{ background: "var(--bg-card)" }}>
             <input type="range" min={0} max={1} step={0.01} value={volume}
               onChange={(e) => setVolume(Number(e.target.value))}
               className="h-24 w-1.5 cursor-pointer accent-[var(--accent)]"

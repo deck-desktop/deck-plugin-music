@@ -179,7 +179,7 @@ export default function MusicModule() {
       {/* LEFT: collections */}
       {/* As a drawer it floats over the tracks, so it takes the floating surface. */}
       <aside className={"flex w-56 shrink-0 flex-col gap-px overflow-y-auto border-r border-subtle bg-panel/80 pr-3 backdrop-blur-xl blur-surface scroll-thin "
-          + (narrow ? (drawer ? "absolute inset-y-0 left-0 z-30 rounded-[10px] border border-subtle p-1.5 shadow-2xl" : "hidden") : "")}
+          + (narrow ? (drawer ? "absolute inset-y-0 left-0 z-30 rounded-[8px] border border-subtle p-1.5 shadow-2xl" : "hidden") : "")}
         style={drawer ? { background: "var(--bg-card)" } : undefined}>
         <NavItem icon={Sparkles} label="Discover" active={view.kind === "discover"} onClick={() => setView({ kind: "discover" })} />
         <NavItem icon={Heart} label="Favorites" active={view.kind === "favorites"} onClick={() => setView({ kind: "favorites" })} count={lib.favorites.length} />
