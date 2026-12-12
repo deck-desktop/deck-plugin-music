@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0 (unreleased)
+## 1.6.0 (2026-12-12)
 
 - Its MCP tool lost the `deck_` prefix: `download_music` (was `deck_download_music`). An "always
   allow" rule saved for an old name needs adding again. Needs Deck 1.24.0.
