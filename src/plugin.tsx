@@ -40,7 +40,16 @@ import { startListen, disposeListen } from "./listen";
 
 // Listen together: a channel on every team from load, so an invite arrives with the tab closed.
 // Without the network permission it is off, and the player works as before.
-try { startListen(); } catch (e) { console.warn("[music] listen together is off", e); }
+// Not on Deck's phone app (where window.__deck.mobile is), which imports this file for its Mobile view: the PC's copy
+// is the one in the teams.
+const onPhone = !!(window as unknown as { __deck?: { mobile?: unknown } }).__deck?.mobile;
+if (!onPhone) try { startListen(); } catch (e) { console.warn("[music] listen together is off", e); }
 
 /** Called by Deck before a reload re-imports this plugin, so the old copy stops listening. */
 export function dispose() { disposeDownloads(); disposeListen(); }
+
+// A pane as well as a tab, as every tool can be; and so the phone's + offers it too.
+export const PaneView = Music;
+
+// Its tab on Deck's phone app: a remote for the PC's player, and the library to play from (mobile/Mobile.tsx).
+export { Mobile } from "./mobile/Mobile";
