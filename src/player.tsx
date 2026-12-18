@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyn
 import { listen } from "@tauri-apps/api/event";
 import { convertFileSrc, mediaSetNowPlaying, mediaSetPlayback, configRead, configWrite } from "../shim/bridge.js";
 import { hostChanged, leave, listenView, setHostSource, stopHosting, subscribeListen } from "./listen";
+import { usePhoneRemote } from "./remote";
 
 // path = stable id/local file. streamUrl (optional) = a ready remote URL to play
 // instead of the local file — used for Discover previews (a resolved YouTube stream).
@@ -252,6 +253,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }).then((u) => (un = u));
     return () => un?.();
   }, [actions]);
+
+  // The phone's remote: what plays, for the phone view, and what it asks for (remote.ts).
+  usePhoneRemote(actions, setShuffle, audio, { track: current, playing, duration, volume, shuffle, repeat, listening });
 
   // Memoised on state and the stable actions only, so a position tick (which re-renders this
   // provider) leaves the value — and so every usePlayer consumer — alone. setShuffle is a state
